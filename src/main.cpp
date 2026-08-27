@@ -1,6 +1,5 @@
 #include <QFont>
 #include <QFontDatabase>
-#include <QApplication>
 #include <QIcon>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
@@ -11,10 +10,11 @@
 #include <QFile>
 
 #include "backend.h"
+#include "fileopen.h"
 #include "systemtheme.h"
 
 int main(int argc, char *argv[]) {
-    QApplication app(argc, argv);
+    OmawriteApplication app(argc, argv);
     app.setApplicationName(QStringLiteral("omawrite"));
     app.setDesktopFileName(QStringLiteral("omawrite"));
     app.setWindowIcon(QIcon::fromTheme(QStringLiteral("omawrite")));
@@ -29,6 +29,7 @@ int main(int argc, char *argv[]) {
     QQuickStyle::setStyle(QStringLiteral("Material"));
 
     Backend backend(&app);
+    app.onFileOpened = [&](const QUrl &url) { backend.open(url); };
     SystemTheme systemTheme(&app);
     backend.setDarkMode(systemTheme.darkMode());
     QObject::connect(&systemTheme, &SystemTheme::darkModeChanged, &backend,
@@ -71,9 +72,14 @@ int main(int argc, char *argv[]) {
 
     backend.setParentWindow(qobject_cast<QWindow *>(engine.rootObjects().constFirst()));
 
-    const QStringList args = app.arguments();
-    if (args.size() > 1 && !backend.modified())
-        backend.open(QUrl::fromLocalFile(args.at(1)));
+    app.ready = true;
+    if (app.pendingFile.isEmpty()) {
+        const QStringList args = app.arguments();
+        if (args.size() > 1)
+            app.pendingFile = QUrl::fromLocalFile(args.at(1));
+    }
+    if (app.pendingFile.isValid())
+        backend.open(app.pendingFile);
 
     return app.exec();
 }

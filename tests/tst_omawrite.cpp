@@ -1,4 +1,6 @@
 #include <QtTest>
+#include <QEvent>
+#include <QFileOpenEvent>
 #include <QFont>
 #include <QQmlComponent>
 #include <QQmlContext>
@@ -6,6 +8,7 @@
 #include <QQuickStyle>
 
 #include "backend.h"
+#include "fileopen.h"
 #include "markdownhighlighter.h"
 
 class OmawriteTest : public QObject {
@@ -244,6 +247,41 @@ private slots:
         fallbackDocument.saveAsDialog();
         const QUrl fallbackUrl = fallbackDialogSpy.takeFirst().constFirst().toUrl();
         QCOMPARE(QFileInfo(fallbackUrl.toLocalFile()).absolutePath(), QDir::homePath());
+    }
+
+    void opensDocumentFromFileOpenEvent() {
+        QTemporaryDir directory;
+        QVERIFY(directory.isValid());
+
+        const QString path = directory.filePath(QStringLiteral("from-finder.md"));
+        QFile file(path);
+        QVERIFY(file.open(QIODevice::WriteOnly | QIODevice::Text));
+        const QByteArray body("opened from Finder\n");
+        QCOMPARE(file.write(body), qint64(body.size()));
+        file.close();
+
+        const QString mainQmlPath = QFINDTESTDATA("../src/Main.qml");
+        QVERIFY(!mainQmlPath.isEmpty());
+
+        Backend backend;
+        QQmlEngine engine;
+        engine.rootContext()->setContextProperty(QStringLiteral("backend"), &backend);
+        QQmlComponent component(&engine, QUrl::fromLocalFile(mainQmlPath));
+        QVERIFY2(component.isReady(), qPrintable(component.errorString()));
+        QScopedPointer<QObject> window(component.create());
+        QVERIFY2(window, qPrintable(component.errorString()));
+
+        QFileOpenEvent fileOpen(path);
+        QUrl url;
+        QVERIFY(takeFileOpenUrl(&fileOpen, &url));
+        backend.open(url);
+        QCOMPARE(backend.fileName(), QStringLiteral("from-finder.md"));
+    }
+
+    void ignoresNonFileOpenEvents() {
+        QEvent closeEvent(QEvent::Close);
+        QUrl url;
+        QVERIFY(!takeFileOpenUrl(&closeEvent, &url));
     }
 
 private:

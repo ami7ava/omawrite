@@ -7,6 +7,7 @@ TEMPLATE = app
 
 HEADERS += \
     src/backend.h \
+    src/fileopen.h \
     src/markdownhighlighter.h \
     src/systemtheme.h
 
