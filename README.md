@@ -18,19 +18,25 @@ Install via the Omarchy Package Repository via the `omawrite` package. It's inst
 
 ## Shortcuts
 
-- `Ctrl+S` saves. Unsaved documents use the system file picker.
-- `Ctrl+Shift+S` saves as.
-- `Ctrl+O` opens a Markdown file.
-- `Ctrl+P` opens the system print dialog.
-- `Ctrl+N` opens a new Omawrite window.
-- `Ctrl+Z`, `Ctrl+Shift+Z`, and `Ctrl+Y` handle undo and redo.
-- On Linux, `Super+F` toggles fullscreen. Qt maps this key as `Meta+F`.
-- `Ctrl+F` searches the document. Use `Enter` or `Ctrl+G` for the next match and `Shift+Enter` for the previous match.
-- On Linux, `Ctrl+H` opens find and replace.
-- `Ctrl+B`, `Ctrl+I`, and `Ctrl+K` insert bold, italic, and link Markdown.
-- `Ctrl+?` shows the keyboard shortcut reference.
+Unsaved documents use the system file picker. While find is open, `Enter` goes to the next match and `Shift+Enter` goes to the previous match.
 
-On macOS, Qt maps Ctrl to Command. Use `Cmd+Option+F` for Find and Replace (not `Cmd+H`). Use `Control+Command+F` for fullscreen.
+| Action | Linux | macOS |
+|---|---|---|
+| Save | `Ctrl+S` | `Cmd+S` |
+| Save as | `Ctrl+Shift+S` | `Cmd+Shift+S` |
+| Open | `Ctrl+O` | `Cmd+O` |
+| New window | `Ctrl+N` | `Cmd+N` |
+| Print | `Ctrl+P` | `Cmd+P` |
+| Undo | `Ctrl+Z` | `Cmd+Z` |
+| Redo | `Ctrl+Shift+Z` or `Ctrl+Y` | `Cmd+Shift+Z` or `Ctrl+Y` |
+| Find | `Ctrl+F` | `Cmd+F` |
+| Find next | `Ctrl+G` | `Cmd+G` |
+| Find and replace | `Ctrl+H` | `Cmd+Option+F` |
+| Bold | `Ctrl+B` | `Cmd+B` |
+| Italic | `Ctrl+I` | `Cmd+I` |
+| Link | `Ctrl+K` | `Cmd+K` |
+| Fullscreen | `F11` or `Super+F` | `Control+Command+F` |
+| Shortcut reference | `Ctrl+?` | `Cmd+?` |
 
 Unsaved drafts are recovered after an abnormal exit. Omawrite also watches open files
 and warns before an external change can replace local work.
